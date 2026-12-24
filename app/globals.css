@@ -1,28 +1,14 @@
 :root {
   color-scheme: light;
-  --zinc: #e3e8e7;
-  --surface: #f6f8f7;
-  --ink: #15323a;
-  --muted: #44595f; /* secondary text, 5.9:1 on zinc */
-  --edge: #5f757b; /* input borders, 3.9:1 on zinc */
-  --rule: #b7c3c5;
-  --brass: #d9a93a;
-  --steel: #8fa3a8;
-  --error: #a32d1e;
-  --web: #2766ae;
-  --crypto: #c23b2a;
-  --forensics: #2b7f57;
-  --code: #75489b;
-  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-}
-
-/* The home page. It sits inside this layout, so its colours reach the header. */
-html:has([data-theme="sesame"]) {
-  --zinc: #ffb000;
+  --ground: #ffb000;
   --surface: #fff0cf;
-  --ink: #1f1300;
-  --muted: #4a3000; /* 6.7:1 on marigold */
-  --web: #1f1300; /* focus outline */
+  --ink: #1f1300; /* 9.9:1 on the ground */
+  --muted: #4a3000; /* secondary text, 6.7:1 on the ground */
+  --edge: #6b4a00; /* input borders, 4.4:1 on the ground */
+  --rule: #cc8c00;
+  --highlight: #ffc84a;
+  --error: #7d1206; /* 5.8:1 on the ground */
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 
 *,
@@ -32,7 +18,7 @@ html:has([data-theme="sesame"]) {
 }
 
 html {
-  background: var(--zinc);
+  background: var(--ground);
   color: var(--ink);
   font-size: 1.0625rem;
   line-height: 1.55;
@@ -56,15 +42,14 @@ pre {
 
 h1,
 h2 {
-  font-stretch: 112%;
-  font-weight: 750;
-  line-height: 1.12;
+  font-family: var(--display-font), Impact, sans-serif;
+  font-weight: 400;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
 }
 
 h2 {
@@ -82,7 +67,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--web);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -143,10 +128,8 @@ pre {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-family: var(--display-font), Impact, sans-serif;
   font-size: 1.5rem;
-  font-stretch: 125%;
-  font-weight: 850;
-  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -194,12 +177,12 @@ pre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 8px 20px;
+  min-height: 52px;
+  padding: 8px 24px;
   border: 2px solid var(--ink);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--ink);
-  color: var(--surface);
+  color: #fff;
   font: inherit;
   font-weight: 650;
   text-decoration: none;
@@ -207,7 +190,7 @@ pre {
 }
 
 .button:hover {
-  background: #0c2229;
+  background: var(--muted);
 }
 
 .button:disabled {
@@ -221,7 +204,7 @@ pre {
 }
 
 .button-quiet:hover {
-  background: var(--surface);
+  background: var(--highlight);
 }
 
 .link-tall {
@@ -258,7 +241,7 @@ pre {
   min-height: 48px;
   padding: 8px 12px;
   border: 1px solid var(--edge);
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--surface);
   color: inherit;
   font: inherit;
@@ -285,11 +268,8 @@ pre {
 }
 
 .display {
-  font-size: clamp(2.125rem, 1.2rem + 3.6vw, 3.75rem);
-  font-stretch: 125%;
-  font-weight: 850;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem);
+  line-height: 1.05;
 }
 
 .hero-side {
@@ -303,44 +283,6 @@ pre {
   font-weight: 650;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-}
-
-/* Pins */
-
-.pin {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.pin-web {
-  fill: var(--web);
-}
-
-.pin-crypto {
-  fill: var(--crypto);
-}
-
-.pin-forensics {
-  fill: var(--forensics);
-}
-
-.pin-code {
-  fill: var(--code);
-}
-
-.pin-unset {
-  fill: none;
-  stroke: var(--edge);
-}
-
-.mini-pin {
-  flex: none;
-  display: block;
-}
-
-.mini-pin .pin {
-  stroke-width: 3.5;
 }
 
 /* Challenge page */
@@ -405,7 +347,7 @@ pre {
   margin-top: 12px;
   padding: 16px;
   overflow: auto;
-  border: 1px solid var(--steel);
+  border: 1px solid var(--edge);
   background: var(--surface);
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -481,7 +423,7 @@ pre {
   overflow-wrap: anywhere;
 }
 
-.board-pins {
+.board-rings {
   display: flex;
   gap: 4px;
   align-items: end;
@@ -489,7 +431,7 @@ pre {
 
 .board-you {
   background: var(--surface);
-  box-shadow: inset 5px 0 0 var(--brass);
+  box-shadow: inset 5px 0 0 var(--ink);
 }
 
 .board .board-you .board-player {
@@ -505,7 +447,7 @@ pre {
   margin-top: 24px;
   padding: 14px 16px;
   background: var(--surface);
-  box-shadow: inset 5px 0 0 var(--brass);
+  box-shadow: inset 5px 0 0 var(--ink);
   font-weight: 650;
 }
 
@@ -561,7 +503,7 @@ pre {
     padding-left: 12px;
   }
 
-  .board-pins {
+  .board-rings {
     gap: 1px;
   }
 }

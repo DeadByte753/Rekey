@@ -8,7 +8,7 @@ import type { SubmitResult } from "../lib/types.ts";
 function messageFor(result: SubmitResult | null, solved: boolean): string {
   switch (result?.status) {
     case "correct":
-      return `Pin set. ${result.points} points.`;
+      return `Ring set. ${result.points} points.`;
     case "already-solved":
       return "You already solved this challenge this week.";
     case "wrong":
@@ -18,7 +18,7 @@ function messageFor(result: SubmitResult | null, solved: boolean): string {
     case "rate-limited":
       return "Too many tries. Wait a minute, then submit again.";
     default:
-      return solved ? "Pin set." : "";
+      return solved ? "Ring set." : "";
   }
 }
 

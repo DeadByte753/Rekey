@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ChallengeSummary } from "../lib/types.ts";
-import { categoryNames } from "./Pin.tsx";
+import { categoryNames } from "./categoryNames.ts";
 import styles from "./RingList.module.css";
-import { password } from "./RingLock.tsx";
+import { RingTile } from "./RingTile.tsx";
 
 /** The week's challenges, each with its ring's letter once it is solved. */
 export function RingList({
@@ -18,12 +18,7 @@ export function RingList({
         const isSolved = solved.includes(slug);
         return (
           <li key={slug} className={styles.item}>
-            <span
-              className={isSolved ? `${styles.tile} ${styles.set}` : styles.tile}
-              aria-hidden="true"
-            >
-              {isSolved ? password[i] : "?"}
-            </span>
+            <RingTile position={i} solved={isSolved} />
             <span className={styles.text}>
               <Link className={styles.title} href={`/challenges/${slug}`}>
                 {title}

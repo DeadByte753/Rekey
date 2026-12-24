@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <div className="narrow">
-      <h1>No keyway here</h1>
-      <p>This page does not exist. Check the address, or pick a challenge from the list.</p>
+      <h1>Page not found</h1>
+      <p>There is nothing at this address. Check it, or pick a challenge from the list.</p>
       <p>
         <Link className="button" href="/#challenges">
           See all challenges

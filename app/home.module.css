@@ -1,42 +1,5 @@
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 24px 56px;
-  align-items: end;
-  padding-block: 32px 16px;
-}
-
-.headline,
-.subhead {
-  font-family: var(--display-font), Impact, sans-serif;
-  font-stretch: normal;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.headline {
-  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem);
-  line-height: 1.05;
-}
-
 .headline span {
   display: block;
-}
-
-.subhead {
-  font-size: 1.625rem;
-}
-
-.side {
-  display: grid;
-  gap: 18px;
-}
-
-.standing {
-  font-size: 1.25rem;
-  font-weight: 650;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
 }
 
 .actions {
@@ -45,38 +8,6 @@
   gap: 12px;
 }
 
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 8px 24px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.primary {
-  background: var(--ink);
-  color: #fff;
-}
-
-.primary:hover {
-  background: #4a3000;
-}
-
-.secondary:hover {
-  background: #ffc84a;
-}
-
 .challenges {
   margin-top: 32px;
-}
-
-@media (max-width: 860px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

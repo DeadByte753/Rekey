@@ -14,25 +14,6 @@
   align-items: flex-start;
 }
 
-.tile {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 58px;
-  background: #3a2600;
-  color: #ffc84a;
-  font-family: var(--display-font), Impact, sans-serif;
-  font-size: 1.625rem;
-  font-stretch: normal;
-}
-
-.set {
-  background: #fff;
-  color: #1f1300;
-}
-
 .text {
   display: grid;
   min-width: 0;

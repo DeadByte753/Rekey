@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
+import { ringWord } from "./ringWord.ts";
 import styles from "./RingLock.module.css";
-
-/** One letter per challenge, in display order. */
-export const password = "OPENSESAME";
 
 const FACES = 10; // letters around each ring
 const TURN = 360 / FACES;
@@ -55,7 +53,7 @@ export function RingLock({ solved, demo = false }: Props) {
                     style={{ transform: `rotateX(${face * TURN}deg) translateZ(1.385em)` }}
                   >
                     <span className={styles.letter}>
-                      {face === 0 ? password[i] : filler[(i * 3 + face * 7) % filler.length]}
+                      {face === 0 ? ringWord[i] : filler[(i * 3 + face * 7) % filler.length]}
                     </span>
                   </span>
                 ))}

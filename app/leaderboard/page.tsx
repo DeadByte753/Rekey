@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Countdown } from "../../components/Countdown.tsx";
-import { Pin } from "../../components/Pin.tsx";
+import { RingTile } from "../../components/RingTile.tsx";
 import { getCurrentUser } from "../../lib/auth.ts";
-import { challenges, summarize } from "../../lib/challenges/index.ts";
+import { challenges } from "../../lib/challenges/index.ts";
 import { getLeaderboard, getPlayerRank } from "../../lib/game.ts";
 import { currentWeek, nextReset, shiftWeek } from "../../lib/week.ts";
 
@@ -35,7 +35,6 @@ export default async function LeaderboardPage({ searchParams }: Props) {
     user ? getPlayerRank(user.id, week) : null,
   ]);
   const listed = rows.some((row) => row.username === user?.username);
-  const pins = challenges.map(summarize);
 
   return (
     <>
@@ -66,12 +65,12 @@ export default async function LeaderboardPage({ searchParams }: Props) {
         <p className="empty">
           {isCurrent ? (
             <>
-              Nobody has set a pin yet this week. Solve any challenge to take first place.{" "}
+              Nobody has set a ring yet this week. Solve any challenge to take first place.{" "}
               <Link href="/#challenges">Choose a challenge</Link>
             </>
           ) : (
             <>
-              Nobody set a pin that week. <Link href="/leaderboard">See this week</Link>
+              Nobody set a ring that week. <Link href="/leaderboard">See this week</Link>
             </>
           )}
         </p>
@@ -82,7 +81,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
             <tr>
               <th scope="col">Rank</th>
               <th scope="col">Player</th>
-              <th scope="col">Pins set</th>
+              <th scope="col">Rings set</th>
               <th scope="col" className="number">
                 Points
               </th>
@@ -100,16 +99,11 @@ export default async function LeaderboardPage({ searchParams }: Props) {
                   </th>
                   <td>
                     <span className="visually-hidden">
-                      {row.solved.length} of {pins.length}
+                      {row.solved.length} of {challenges.length}
                     </span>
-                    <span className="board-pins">
-                      {pins.map((pin) => (
-                        <Pin
-                          key={pin.slug}
-                          challenge={pin}
-                          size={10}
-                          set={row.solved.includes(pin.slug)}
-                        />
+                    <span className="board-rings">
+                      {challenges.map(({ slug }, i) => (
+                        <RingTile key={slug} position={i} solved={row.solved.includes(slug)} small />
                       ))}
                     </span>
                   </td>

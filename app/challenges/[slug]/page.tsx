@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { categoryNames } from "../../../components/categoryNames.ts";
 import { CopyButton } from "../../../components/CopyButton.tsx";
 import { FlagForm } from "../../../components/FlagForm.tsx";
-import { categoryNames, Pin } from "../../../components/Pin.tsx";
+import { RingTile } from "../../../components/RingTile.tsx";
 import { getCurrentUser } from "../../../lib/auth.ts";
 import { challenges, getChallenge } from "../../../lib/challenges/index.ts";
 import { flagFor } from "../../../lib/derive.ts";
@@ -42,7 +43,7 @@ export default async function ChallengePage({ params }: Props) {
         Back to all challenges
       </Link>
       <div className="challenge-heading">
-        <Pin challenge={challenge} size={26} />
+        <RingTile position={position} solved={solved} />
         <div>
           <h1>{challenge.title}</h1>
           <p className="muted">
@@ -110,7 +111,7 @@ export default async function ChallengePage({ params }: Props) {
                 </p>
               ) : (
                 <p>
-                  That was the last pin. <Link href="/">See the open lock</Link>
+                  That was the last ring. <Link href="/">See the open lock</Link>
                 </p>
               )}
             </>

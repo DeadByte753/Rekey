@@ -83,7 +83,7 @@
   padding: 0;
   overflow: hidden auto;
   border: 0;
-  background: linear-gradient(var(--ground) 0 0) var(--ink);
+  background: var(--ground);
   color: var(--ink);
 }
 
@@ -92,6 +92,8 @@
 }
 
 .scene {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
@@ -101,7 +103,16 @@
   gap: 16px;
   overflow: hidden;
   text-align: center;
-  background: var(--ground);
+}
+
+/* The dark that lifts when the lock opens. */
+.scene::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  opacity: 0;
+  content: "";
 }
 
 .scene .lock {
@@ -155,12 +166,7 @@
     animation-duration: 2.2s;
   }
 
-  /* Lights off until the lock opens, then the colour floods out from its middle. */
-  .finale {
-    background: var(--ink);
-  }
-
-  .scene {
+  .scene::before {
     animation: flood 0.8s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--beat) - 0.1s) backwards;
   }
 
@@ -169,7 +175,9 @@
   }
 
   .after {
-    animation: rise 0.5s ease-out calc(var(--beat) + 0.2s) backwards;
+    animation:
+      rise 0.5s ease-out calc(var(--beat) + 0.2s) backwards,
+      wait 1ms calc(var(--beat) + 0.2s) backwards;
   }
 }
 
@@ -210,7 +218,14 @@
 
 @keyframes flood {
   from {
-    background: var(--ink);
+    opacity: 1;
+  }
+}
+
+/* Keeps the keyboard off buttons that cannot be seen yet. */
+@keyframes wait {
+  from {
+    visibility: hidden;
   }
 }
 

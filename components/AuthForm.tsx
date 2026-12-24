@@ -14,7 +14,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <>
-      <form action={action} className="form">
+      <form
+        action={action}
+        className="form"
+        onSubmit={(event) => pending && event.preventDefault()}
+      >
         <div aria-live="polite">
           {state.error && !pending && (
             <p id="auth-error" className="error">
@@ -61,7 +65,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </p>
           )}
         </div>
-        <button className="button" disabled={pending}>
+        {/* Not disabled: that would drop the keyboard focus. */}
+        <button className="button" aria-disabled={pending}>
           {signingUp
             ? pending
               ? "Creating account"

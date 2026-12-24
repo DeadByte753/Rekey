@@ -5,6 +5,9 @@ import styles from "./RingLock.module.css";
 const FACES = 10; // letters around each ring
 const TURN = 360 / FACES;
 const OPEN = 4; // letters in the first word
+// The flat end of a ring: a decagon just inside its edges.
+const decagon =
+  "97.55,65.45 79.39,90.45 50,100 20.61,90.45 2.45,65.45 2.45,34.55 20.61,9.55 50,0 79.39,9.55 97.55,34.55";
 const filler = "QKTBXFVHRZWCGJLUDYIN";
 // How many faces away from its letter each unsolved ring rests. Never 0.
 const offsets = [3, 7, 4, 8, 2, 6, 3, 7, 5, 8];
@@ -23,11 +26,12 @@ type Props = {
    * What moves when it appears:
    * - progress: every set ring rolls to its letter in turn
    * - demo: spells the password once and scrambles again, for visitors
+   * - still: nothing, for visitors who stopped the demo
    * - calm: one ring clicks round by a letter, beside a form
    * - unlock: only the latest ring moves, and snaps into place
    * - finale: the latest ring, then all of them, then the two words part
    */
-  play?: "progress" | "demo" | "calm" | "unlock" | "finale";
+  play?: "progress" | "demo" | "still" | "calm" | "unlock" | "finale";
   /** The ring that was just set, for unlock and finale. */
   latest?: number;
 };
@@ -39,13 +43,13 @@ type Props = {
  */
 export function RingLock({ solved, play = "progress", latest }: Props) {
   const count = solved.filter(Boolean).length;
-  const label = play === "demo" || play === "calm"
+  const label = ["demo", "still", "calm"].includes(play)
     ? "A combination lock with ten scrambled letter rings"
     : `A combination lock. ${count} of ${solved.length} rings set.` +
       (count === solved.length ? " It spells open sesame." : "");
 
   return (
-    <div className={`${styles.stage} ${styles[play]}`} role="img" aria-label={label}>
+    <div className={`${styles.stage} ${styles[play] ?? ""}`} role="img" aria-label={label}>
       <div className={styles.lock} aria-hidden="true">
         {solved.map((isSolved, i) => {
           const style = {
@@ -68,8 +72,9 @@ export function RingLock({ solved, play = "progress", latest }: Props) {
                     </span>
                   </span>
                 ))}
-                <span className={`${styles.cap} ${styles.left}`} />
-                <span className={`${styles.cap} ${styles.right}`} />
+                {/* One disc closes each gap. Drawn, not clipped: clipping is slow to animate. */}
+                {i === 0 && <Cap side={styles.left} />}
+                <Cap side={styles.right} />
               </div>
               {shades.map(({ face, opacity }) => (
                 <span
@@ -83,5 +88,13 @@ export function RingLock({ solved, play = "progress", latest }: Props) {
         })}
       </div>
     </div>
+  );
+}
+
+function Cap({ side }: { side: string }) {
+  return (
+    <svg className={`${styles.cap} ${side}`} viewBox="0 0 100 100">
+      <polygon points={decagon} />
+    </svg>
   );
 }

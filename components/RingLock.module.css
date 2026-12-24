@@ -55,7 +55,7 @@
   --face: #3a2600;
   --letter: #ffc84a;
   position: absolute;
-  inset: 0 0.03em;
+  inset: 0 0.015em;
   transform: rotateX(var(--rest));
 }
 
@@ -88,11 +88,10 @@
 }
 
 .shade {
-  inset: -0.004em 0.025em;
+  inset: -0.004em 0.01em;
   background: #1f1300;
 }
 
-/* The flat ends of a ring: a decagon just inside its edges. */
 .cap {
   position: absolute;
   top: 50%;
@@ -100,46 +99,50 @@
   width: 2.89em;
   height: 2.89em;
   margin: -1.445em;
-  background: linear-gradient(rgb(31 19 0 / 0.18) 0 0) var(--face);
-  clip-path: polygon(
-    97.55% 65.45%,
-    79.39% 90.45%,
-    50% 100%,
-    20.61% 90.45%,
-    2.45% 65.45%,
-    2.45% 34.55%,
-    20.61% 9.55%,
-    50% 0%,
-    79.39% 9.55%,
-    97.55% 34.55%
-  );
+  fill: color-mix(in srgb, var(--face), #1f1300 18%);
 }
 
 .left {
-  transform: translateX(-0.47em) rotateY(90deg);
+  transform: translateX(-0.485em) rotateY(90deg);
 }
 
 .right {
-  transform: translateX(0.47em) rotateY(90deg);
+  transform: translateX(0.485em) rotateY(90deg);
 }
 
+/*
+ * Turning and colour are separate animations. A browser can turn a ring without
+ * redrawing it, but not when the same keyframes also change its colour.
+ */
 @media (prefers-reduced-motion: no-preference) {
+  /* Keeps each drawn letter while its ring turns, instead of drawing it again. */
+  .face {
+    will-change: transform;
+  }
+
   /* A signed-in player: the rings they have set roll to their letters in turn. */
   .progress .set {
-    animation: roll 1.4s cubic-bezier(0.2, 0.75, 0.2, 1) calc(0.4s + var(--order) * 0.2s) backwards;
+    --start: calc(0.4s + var(--order) * 0.2s);
+    animation:
+      roll 1.4s cubic-bezier(0.2, 0.75, 0.2, 1) var(--start) backwards,
+      dark 0.15s linear var(--start) backwards;
   }
 
   .progress .lock {
     animation: swing 3.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   }
 
-  /* A visitor: scrambled, spelled out, and scrambled again. Plays once, in 14 seconds. */
+  /* A visitor: scrambled, spelled out, and scrambled again. Plays once, in 8.5 seconds. */
   .demo .ring {
-    animation: demo-roll 12s calc(0.5s + var(--order) * 0.18s) backwards;
+    --start: calc(0.5s + var(--order) * 0.18s);
+    animation:
+      demo-roll 7s var(--start) backwards,
+      light 0.15s linear var(--start) forwards,
+      unlight 0.15s linear calc(var(--start) + 5s) forwards;
   }
 
   .demo .lock {
-    animation: demo-swing 14s ease-in-out backwards;
+    animation: demo-swing 8.5s ease-in-out backwards;
   }
 
   /* Beside a form: one small click, then still. */
@@ -149,7 +152,9 @@
 
   /* A flag was just accepted: its ring spins, overshoots and clicks home. */
   .unlock .latest {
-    animation: snap 1.3s backwards;
+    animation:
+      snap 1.3s backwards,
+      dark 0.15s linear 0.86s backwards;
   }
 
   .unlock .lock {
@@ -164,6 +169,7 @@
   .finale .latest {
     animation:
       snap 1.3s backwards,
+      dark 0.15s linear 0.86s backwards,
       wave 1s cubic-bezier(0.4, 0, 0.2, 1) calc(1.5s + var(--order) * 0.08s);
   }
 
@@ -176,10 +182,34 @@
   }
 }
 
-@keyframes roll {
+/* From dark to whatever the ring is. */
+@keyframes dark {
   from {
     --face: #3a2600;
     --letter: #ffc84a;
+  }
+}
+
+@keyframes light {
+  to {
+    --face: #fff;
+    --letter: #1f1300;
+  }
+}
+
+@keyframes unlight {
+  from {
+    --face: #fff;
+    --letter: #1f1300;
+  }
+  to {
+    --face: #3a2600;
+    --letter: #ffc84a;
+  }
+}
+
+@keyframes roll {
+  from {
     transform: rotateX(var(--rest));
   }
 }
@@ -195,14 +225,7 @@
     transform: rotateX(calc(var(--rest) - 720deg));
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
   }
-  0%,
-  66% {
-    --face: #3a2600;
-    --letter: #ffc84a;
-  }
   78% {
-    --face: #fff;
-    --letter: #1f1300;
     transform: rotateX(735deg);
   }
   90% {
@@ -242,10 +265,8 @@
     transform: rotateX(var(--rest));
     animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1);
   }
-  12%,
-  74% {
-    --face: #fff;
-    --letter: #1f1300;
+  20%,
+  68% {
     transform: rotateX(720deg);
     animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
   }

@@ -71,7 +71,11 @@ export function FlagForm({ slug, solved, position, rings, points }: Props) {
   return (
     <>
       {!solved && (
-        <form action={action} className="form">
+        <form
+          action={action}
+          className="form"
+          onSubmit={(event) => pending && event.preventDefault()}
+        >
           <div className="field" ref={field}>
             <label htmlFor="flag">Flag</label>
             <input
@@ -93,7 +97,8 @@ export function FlagForm({ slug, solved, position, rings, points }: Props) {
               It looks like <code>FLAG{"{0123456789abcdef}"}</code>
             </p>
           </div>
-          <button className="button" disabled={pending}>
+          {/* Not disabled: that would drop the keyboard focus. */}
+          <button className="button" aria-disabled={pending}>
             {pending ? "Submitting flag" : "Submit flag"}
           </button>
         </form>

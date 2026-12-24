@@ -1,18 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { type AnimationEvent, useState } from "react";
 import { RingLock } from "./RingLock.tsx";
 import styles from "./RingLockDemo.module.css";
 
-/** The lock for visitors, with a button to watch it spell the password again. */
+/** The lock for visitors. One button stops the demo, or plays it again. */
 export function RingLockDemo({ rings }: { rings: number }) {
-  const [run, setRun] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  // The swing of the whole lock is the last thing to stop.
+  function onAnimationEnd(event: AnimationEvent) {
+    if (event.animationName.endsWith("demo-swing")) setPlaying(false);
+  }
+
   return (
-    <div>
-      {/* A new key starts the CSS animations from the beginning. */}
-      <RingLock key={run} solved={Array<boolean>(rings).fill(false)} play="demo" />
-      <button className={styles.replay} onClick={() => setRun(run + 1)}>
-        Watch it open again
+    <div onAnimationEnd={onAnimationEnd}>
+      <RingLock solved={Array<boolean>(rings).fill(false)} play={playing ? "demo" : "still"} />
+      <button className={styles.replay} onClick={() => setPlaying(!playing)}>
+        {playing ? "Stop the animation" : "Watch it open again"}
       </button>
     </div>
   );

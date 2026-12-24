@@ -1,0 +1,33 @@
+.demo {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.demo > :first-child {
+  width: 100%;
+}
+
+.replay {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.replay:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Nothing would play. */
+@media (prefers-reduced-motion: reduce) {
+  .replay {
+    display: none;
+  }
+}

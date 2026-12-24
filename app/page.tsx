@@ -1,74 +1,92 @@
+import type { Metadata } from "next";
+import { Big_Shoulders } from "next/font/google";
 import Link from "next/link";
-import { ChallengeList } from "../components/ChallengeList.tsx";
 import { Countdown } from "../components/Countdown.tsx";
-import { Lock } from "../components/Lock.tsx";
+import { Vault } from "../components/Vault.tsx";
+import { VaultBoxes } from "../components/VaultBoxes.tsx";
+import { VaultDemo } from "../components/VaultDemo.tsx";
 import { getCurrentUser } from "../lib/auth.ts";
 import { challenges, summarize } from "../lib/challenges/index.ts";
 import { getPlayerRank, getSolvedSlugs } from "../lib/game.ts";
 import { currentWeek, nextReset } from "../lib/week.ts";
+import styles from "./home.module.css";
+
+const display = Big_Shoulders({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--display-font",
+  adjustFontFallback: false, // Next has no metrics for this font
+});
+
+export const metadata: Metadata = {
+  description:
+    "Ten small hacking challenges for beginners. Solve them all to open the vault, before it locks again on Monday.",
+};
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-  const [solved, standing] = user
+  const [solvedSlugs, standing] = user
     ? await Promise.all([getSolvedSlugs(user.id), getPlayerRank(user.id, currentWeek())])
     : [[], null];
-  const summaries = challenges.map(summarize);
-  const pins = summaries.map((c) => ({ ...c, solved: solved.includes(c.slug) }));
-  const solvedCount = pins.filter((pin) => pin.solved).length;
-  const open = solvedCount === pins.length;
+  const solved = challenges.map((c) => solvedSlugs.includes(c.slug));
+  const count = solved.filter(Boolean).length;
+  const next = challenges[solved.indexOf(false)];
 
   return (
-    <>
-      <div className="hero">
-        {user ? (
-          <>
-            <h1 className="display">
-              {open ? "The lock is open" : `${solvedCount} of ${pins.length} pins set`}
-            </h1>
-            <div className="hero-side">
-              <p className="standing">
+    // globals.css recolours the header and page background when it sees data-theme.
+    <div className={display.variable} data-theme="vault">
+      <div className={styles.hero}>
+        <div className={styles.words}>
+          {user ? (
+            <>
+              <h1 className={styles.headline}>
+                {next ? `${count} of ${solved.length} bolts drawn` : "The vault is open"}
+              </h1>
+              <p className={styles.standing}>
                 {standing
                   ? `${standing.points} points, rank ${standing.rank} this week`
                   : "No points yet this week"}
               </p>
               <Countdown resetAt={nextReset().toISOString()} />
-            </div>
-          </>
-        ) : (
-          <>
-            <h1 className="display">Pick the lock before Monday changes it</h1>
-            <div className="hero-side">
-              <p>
-                Rekey is ten small hacking puzzles for beginners. Each one hides a flag. Find it,
-                submit it, and one pin in the lock lifts into place. Every Monday the flags change
-                and all ten puzzles open again.
+              <p className={styles.actions}>
+                {next ? (
+                  <Link className={styles.primary} href={`/challenges/${next.slug}`}>
+                    Next: {next.title}
+                  </Link>
+                ) : (
+                  <Link className={styles.primary} href="/leaderboard">
+                    See the leaderboard
+                  </Link>
+                )}
               </p>
-              <p className="button-row">
-                <Link className="button" href="/signup">
+            </>
+          ) : (
+            <>
+              <h1 className={styles.headline}>Open the vault before Monday</h1>
+              <p className={styles.intro}>
+                Every hacking challenge you solve draws back one bolt. Solve all ten and the door
+                swings open. On Monday it locks again, with new flags.
+              </p>
+              <p className={styles.actions}>
+                <Link className={styles.primary} href="/signup">
                   Create account
                 </Link>
-                <Link className="button button-quiet" href="/login">
+                <Link className={styles.secondary} href="/login">
                   Log in
                 </Link>
               </p>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
+        {user ? <Vault solved={solved} /> : <VaultDemo bolts={solved.length} />}
       </div>
 
-      <figure className="lock-figure">
-        <Lock pins={pins} />
-        <figcaption>
-          {open
-            ? "All ten pins sit on the shear line and the bolt is back. On Monday the pins change and this key stops working."
-            : "Each coloured pin is a challenge, in the same order as the list below. Longer pins are worth more points. Solve one and your key is cut to lift that pin to the shear line."}
-        </figcaption>
-      </figure>
-
-      <section aria-labelledby="challenges">
-        <h2 id="challenges">This week&apos;s challenges</h2>
-        <ChallengeList challenges={summaries} solved={user ? solved : undefined} />
+      <section className={styles.band} aria-labelledby="challenges">
+        <h2 id="challenges" className={styles.subhead}>
+          This week&apos;s challenges
+        </h2>
+        <VaultBoxes challenges={challenges.map(summarize)} solved={solvedSlugs} />
       </section>
-    </>
+    </div>
   );
 }

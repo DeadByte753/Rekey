@@ -1,0 +1,94 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 32px 48px;
+  align-items: center;
+  padding-block: 8px 48px;
+}
+
+.words {
+  display: grid;
+  gap: 22px;
+}
+
+.headline,
+.subhead {
+  color: #fff;
+  font-family: var(--display-font), Impact, sans-serif;
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.headline {
+  font-size: clamp(3.25rem, 1.4rem + 5.2vw, 4.6rem);
+  line-height: 0.94;
+}
+
+.subhead {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.intro {
+  max-width: 42ch;
+}
+
+.standing {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 2px solid #ff7a66;
+  border-radius: 4px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.primary {
+  background: #ff7a66;
+  color: #2a0610;
+}
+
+.primary:hover {
+  border-color: #ff9d8c;
+  background: #ff9d8c;
+}
+
+.secondary {
+  border-color: currentColor;
+}
+
+.secondary:hover {
+  background: #57192a;
+}
+
+/* Reaches the sides and bottom of the window without making the page scroll. */
+.band {
+  padding-block: 44px 96px;
+  background: #250610;
+  box-shadow: 0 0 0 100vmax #250610;
+  clip-path: inset(0 -100vmax -100vmax);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

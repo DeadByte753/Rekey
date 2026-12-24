@@ -16,6 +16,7 @@
     "make-admin": "node scripts/with-db.mjs node scripts/make-admin.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "next": "^16.5.3",
     "nodemailer": "^11.1.0",
     "pg": "^8.23.1",

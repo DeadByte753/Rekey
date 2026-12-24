@@ -16,7 +16,8 @@ const root = path.resolve(import.meta.dirname, "..");
 const envFile = path.join(root, ".env.local");
 const dataDir = path.join(root, ".pgdata");
 
-if (!existsSync(envFile) && !process.env.DATABASE_URL) {
+// On Vercel a missing setting is a mistake to report, not a database to create.
+if (!existsSync(envFile) && !process.env.DATABASE_URL && !process.env.VERCEL) {
   const password = randomBytes(18).toString("hex");
   writeFileSync(
     envFile,
@@ -32,10 +33,12 @@ if (!DATABASE_URL) fail("Set DATABASE_URL.");
 if ((process.env.FLAG_SECRET ?? "").length < 32) fail("Set FLAG_SECRET to at least 32 characters.");
 
 // Without these a live site would run, but nobody could confirm an email or reset a password.
-if (process.argv[2] === "next" && process.argv[3] === "start" && process.env.LOCAL_POSTGRES !== "true") {
+const starting = process.argv[2] === "next" && process.argv[3] === "start";
+if (process.env.VERCEL || (starting && process.env.LOCAL_POSTGRES !== "true")) {
   for (const name of ["APP_URL", "SMTP_URL", "MAIL_FROM"]) {
     if (!process.env[name]) fail(`Set ${name}. README.md explains it under "Put it online".`);
   }
+  if (!process.env.APP_URL.startsWith("https://")) fail("APP_URL must start with https://");
 }
 
 function fail(message) {
@@ -115,7 +118,8 @@ async function localPostgres() {
 const stop = process.env.LOCAL_POSTGRES === "true" ? await localPostgres() : () => {};
 let exitCode = 1;
 try {
-  const client = await connect(DATABASE_URL);
+  // Neon gives a second address for changing tables, which skips its connection pool.
+  const client = await connect(process.env.DATABASE_URL_UNPOOLED || DATABASE_URL);
   await client.query(readFileSync(path.join(root, "db/schema.sql"), "utf8"));
   await client.end();
 

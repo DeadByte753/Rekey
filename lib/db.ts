@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool } from "pg";
 import type { QueryResultRow } from "pg";
 
@@ -11,6 +12,9 @@ function getPool(): Pool {
     const pool = new Pool({ connectionString, connectionTimeoutMillis: 10_000 });
     // Without a listener, a dropped idle connection would crash the process.
     pool.on("error", (error) => console.error("Idle PostgreSQL connection failed:", error.message));
+    // Vercel pauses the site between visits. This closes idle connections first,
+    // so the next visitor doesn't get a dead one. It does nothing elsewhere.
+    attachDatabasePool(pool);
     store.rekeyPool = pool;
   }
   return store.rekeyPool;

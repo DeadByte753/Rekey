@@ -1,41 +1,38 @@
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 32px 48px;
-  align-items: center;
-  padding-block: 8px 48px;
-}
-
-.words {
-  display: grid;
-  gap: 22px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px 56px;
+  align-items: end;
+  padding-block: 32px 16px;
 }
 
 .headline,
 .subhead {
-  color: #fff;
   font-family: var(--display-font), Impact, sans-serif;
   font-stretch: normal;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: 0;
 }
 
 .headline {
-  font-size: clamp(3.25rem, 1.4rem + 5.2vw, 4.6rem);
-  line-height: 0.94;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.headline span {
+  display: block;
 }
 
 .subhead {
-  font-size: 2.5rem;
-  line-height: 1;
+  font-size: 1.625rem;
 }
 
-.intro {
-  max-width: 42ch;
+.side {
+  display: grid;
+  gap: 18px;
 }
 
 .standing {
-  color: #fff;
   font-size: 1.25rem;
   font-weight: 650;
   line-height: 1.35;
@@ -55,36 +52,27 @@
   justify-content: center;
   min-height: 52px;
   padding: 8px 24px;
-  border: 2px solid #ff7a66;
+  border: 2px solid var(--ink);
   border-radius: 4px;
   font-weight: 650;
   text-decoration: none;
 }
 
 .primary {
-  background: #ff7a66;
-  color: #2a0610;
+  background: var(--ink);
+  color: #fff;
 }
 
 .primary:hover {
-  border-color: #ff9d8c;
-  background: #ff9d8c;
-}
-
-.secondary {
-  border-color: currentColor;
+  background: #4a3000;
 }
 
 .secondary:hover {
-  background: #57192a;
+  background: #ffc84a;
 }
 
-/* Reaches the sides and bottom of the window without making the page scroll. */
-.band {
-  padding-block: 44px 96px;
-  background: #250610;
-  box-shadow: 0 0 0 100vmax #250610;
-  clip-path: inset(0 -100vmax -100vmax);
+.challenges {
+  margin-top: 32px;
 }
 
 @media (max-width: 860px) {

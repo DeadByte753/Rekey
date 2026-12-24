@@ -17,16 +17,12 @@
 }
 
 /* The home page. It sits inside this layout, so its colours reach the header. */
-html:has([data-theme="vault"]) {
-  --zinc: #3b0b18;
-  --surface: #2a0610;
-  --ink: #ffe6d8;
-  --muted: #dcb8ae;
-  --web: #fff; /* focus outline */
-}
-
-html:has([data-theme="vault"]) body {
-  padding-bottom: 0;
+html:has([data-theme="sesame"]) {
+  --zinc: #ffb000;
+  --surface: #fff0cf;
+  --ink: #1f1300;
+  --muted: #4a3000; /* 6.7:1 on marigold */
+  --web: #1f1300; /* focus outline */
 }
 
 *,

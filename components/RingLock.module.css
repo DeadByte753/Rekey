@@ -1,0 +1,174 @@
+/* The drawing is already in its final state. Everything here animates towards it. */
+
+/* Registered so that a ring can fade from locked to set. */
+@property --face {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3a2600;
+}
+
+@property --letter {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc84a;
+}
+
+/* 1em is the distance from one ring to the next. */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.9em;
+  overflow-x: clip;
+  font-size: min(8.3vw, 100px);
+  perspective: 17em;
+}
+
+.lock,
+.cell,
+.ring {
+  transform-style: preserve-3d;
+}
+
+.lock {
+  display: flex;
+  transform: rotateX(-9deg) rotateY(-24deg);
+}
+
+.cell {
+  position: relative;
+  flex: none;
+  width: 1em;
+  height: 0.9em;
+}
+
+.ring {
+  --face: #3a2600;
+  --letter: #ffc84a;
+  position: absolute;
+  inset: 0 0.03em;
+  transform: rotateX(var(--rest));
+}
+
+.set {
+  --face: #fff;
+  --letter: #1f1300;
+  transform: rotateX(720deg);
+}
+
+.face,
+.shade {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--face);
+  color: var(--letter);
+}
+
+.letter {
+  font-family: var(--display-font), Impact, sans-serif;
+  font-size: 0.56em;
+  font-stretch: normal;
+  line-height: 1;
+}
+
+.shade {
+  inset: -0.004em 0.025em;
+  background: #1f1300;
+}
+
+/* The flat ends of a ring: a decagon just inside its edges. */
+.cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.89em;
+  height: 2.89em;
+  margin: -1.445em;
+  background: linear-gradient(rgb(31 19 0 / 0.18) 0 0) var(--face);
+  clip-path: polygon(
+    97.55% 65.45%,
+    79.39% 90.45%,
+    50% 100%,
+    20.61% 90.45%,
+    2.45% 65.45%,
+    2.45% 34.55%,
+    20.61% 9.55%,
+    50% 0%,
+    79.39% 9.55%,
+    97.55% 34.55%
+  );
+}
+
+.left {
+  transform: translateX(-0.47em) rotateY(90deg);
+}
+
+.right {
+  transform: translateX(0.47em) rotateY(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A signed-in player: the rings they have set roll to their letters in turn. */
+  .set {
+    animation: roll 1.4s cubic-bezier(0.2, 0.75, 0.2, 1) calc(0.4s + var(--order) * 0.2s) backwards;
+  }
+
+  .lock {
+    animation: swing 3.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+
+  /* A visitor: scrambled, spelled out, and scrambled again. Plays once, in 14 seconds. */
+  .demo .ring {
+    animation: demo-roll 12s calc(0.5s + var(--order) * 0.18s) backwards;
+  }
+
+  .demo .lock {
+    animation: demo-swing 14s ease-in-out backwards;
+  }
+}
+
+@keyframes roll {
+  from {
+    --face: #3a2600;
+    --letter: #ffc84a;
+    transform: rotateX(var(--rest));
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotateX(-5deg) rotateY(20deg);
+  }
+}
+
+@keyframes demo-roll {
+  0% {
+    transform: rotateX(var(--rest));
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  12%,
+  74% {
+    --face: #fff;
+    --letter: #1f1300;
+    transform: rotateX(720deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  88%,
+  100% {
+    transform: rotateX(var(--rest));
+  }
+}
+
+@keyframes demo-swing {
+  45%,
+  60% {
+    transform: rotateX(-5deg) rotateY(18deg);
+  }
+}

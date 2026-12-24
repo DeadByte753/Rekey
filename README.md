@@ -35,6 +35,12 @@ Past leaderboards stay available at `/leaderboard?week=YYYY-MM-DD`.
 Flags are calculated from `FLAG_SECRET`, the player, the challenge and the week. Every
 player gets different flags, and last week's flags stop working on Monday.
 
+## How weekly streaks work
+
+A streak is the number of weeks in a row in which a player solved at least one
+challenge. It is worked out from the saved solves each time, so the reset has nothing
+to update. A new week does not end a streak, but a whole week without a solve does.
+
 ## Add a challenge
 
 Add an entry to a file in `lib/challenges/` using the `Challenge` type in

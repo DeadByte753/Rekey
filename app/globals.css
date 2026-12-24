@@ -437,6 +437,14 @@ pre {
   overflow-wrap: anywhere;
 }
 
+.board .board-streak {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 .board-rings {
   display: flex;
   gap: 4px;
@@ -474,6 +482,11 @@ pre {
   .hero,
   .challenge-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board .board-streak {
+    display: block;
+    margin-left: 0;
   }
 }
 

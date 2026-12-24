@@ -96,6 +96,12 @@ export default async function LeaderboardPage({ searchParams }: Props) {
                   <th scope="row" className="board-player">
                     {row.username}
                     {isYou && <span className="you"> (you)</span>}
+                    {row.streak > 1 && (
+                      <>
+                        {" "}
+                        <span className="board-streak">{row.streak}-week streak</span>
+                      </>
+                    )}
                   </th>
                   <td>
                     <span className="visually-hidden">

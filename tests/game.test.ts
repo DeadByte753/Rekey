@@ -14,9 +14,15 @@ import {
 import { challenges } from "../lib/challenges/index.ts";
 import { closePool, query } from "../lib/db.ts";
 import { flagFor } from "../lib/derive.ts";
-import { getLeaderboard, getPlayerRank, getSolvedSlugs, submitFlag } from "../lib/game.ts";
+import {
+  getLeaderboard,
+  getPlayerRank,
+  getSolvedSlugs,
+  getStreak,
+  submitFlag,
+} from "../lib/game.ts";
 import type { Challenge, User } from "../lib/types.ts";
-import { currentWeek } from "../lib/week.ts";
+import { currentWeek, shiftWeek } from "../lib/week.ts";
 
 const PASSWORD = "correct horse battery";
 const adminUrl = process.env.DATABASE_URL;
@@ -73,6 +79,12 @@ const flagOf = (user: User, challenge: Challenge, now: Date) =>
 
 const solve = (user: User, challenge: Challenge, now: Date) =>
   submitFlag(user.id, challenge.slug, flagOf(user, challenge, now), now);
+
+/** Noon on the Wednesday of the week that starts on this Monday. */
+const midweek = (week: string) => new Date(Date.parse(week) + 2.5 * 86_400_000);
+
+/** Lets a player submit again without waiting for the rate limit. */
+const forgetAttempts = (user: User) => query("delete from attempts where key = $1", [user.id]);
 
 const countBy = (statuses: string[], wanted: string) =>
   statuses.filter((status) => status === wanted).length;
@@ -244,9 +256,22 @@ test("the leaderboard sorts by points, then by who got there first", async () =>
       username: top.username,
       points: a.points + b.points + challenges[2].points,
       solved: challenges.slice(0, 3).map((challenge) => challenge.slug),
+      streak: 1,
     },
-    { rank: 2, username: fast.username, points: a.points + b.points, solved: [b.slug, a.slug] },
-    { rank: 3, username: slow.username, points: a.points + b.points, solved: [a.slug, b.slug] },
+    {
+      rank: 2,
+      username: fast.username,
+      points: a.points + b.points,
+      solved: [b.slug, a.slug],
+      streak: 1,
+    },
+    {
+      rank: 3,
+      username: slow.username,
+      points: a.points + b.points,
+      solved: [a.slug, b.slug],
+      streak: 1,
+    },
   ]);
 
   assert.deepEqual(await getLeaderboard(week, 1), board.slice(0, 1));
@@ -285,4 +310,103 @@ test("on Monday 00:00 UTC everything opens again and last week is kept", async (
   assert.deepEqual(await getSolvedSlugs(user.id, monday), [challenge.slug]);
   assert.equal((await getLeaderboard("2026-12-28"))[0].username, user.username);
   assert.deepEqual(await getLeaderboard("2026-12-21"), lastWeek);
+});
+
+test("on Monday all ten challenges reopen, refuse last week's flags and score again", async () => {
+  const sunday = new Date("2027-02-07T23:59:59.999Z");
+  const monday = new Date("2027-02-08T00:00:00.000Z");
+  const user = await newPlayer();
+  const total = challenges.reduce((sum, challenge) => sum + challenge.points, 0);
+  const submitAll = async (flagsFrom: Date, now: Date) => {
+    await forgetAttempts(user);
+    const statuses = new Set<string>();
+    for (const challenge of challenges) {
+      const flag = flagOf(user, challenge, flagsFrom);
+      statuses.add((await submitFlag(user.id, challenge.slug, flag, now)).status);
+    }
+    return [...statuses];
+  };
+
+  assert.deepEqual(await submitAll(sunday, sunday), ["correct"]);
+  assert.equal((await getSolvedSlugs(user.id, sunday)).length, challenges.length);
+  assert.deepEqual(await getPlayerRank(user.id, "2027-02-01"), { rank: 1, points: total });
+
+  assert.deepEqual(await getSolvedSlugs(user.id, monday), []);
+  assert.equal(await getPlayerRank(user.id, "2027-02-08"), null);
+  assert.deepEqual(await submitAll(sunday, monday), ["expired"]);
+  assert.deepEqual(await getSolvedSlugs(user.id, monday), []);
+
+  assert.deepEqual(await submitAll(monday, monday), ["correct"]);
+  assert.deepEqual(await getPlayerRank(user.id, "2027-02-08"), { rank: 1, points: total });
+  assert.deepEqual(await getPlayerRank(user.id, "2027-02-01"), { rank: 1, points: total });
+});
+
+test("a streak grows by one for each week with a solve, however many solves", async () => {
+  const [a, b, c] = challenges;
+  const user = await newPlayer();
+  const other = await newPlayer();
+  assert.deepEqual(await getStreak(user.id, "2026-12-14"), { weeks: 0, thisWeek: false });
+
+  // Three weeks, across New Year.
+  for (const [i, week] of ["2026-12-14", "2026-12-21", "2026-12-28"].entries()) {
+    for (const challenge of [a, b, c]) await solve(user, challenge, midweek(week));
+    assert.deepEqual(await getStreak(user.id, week), { weeks: i + 1, thisWeek: true });
+  }
+  assert.deepEqual(await getStreak(other.id, "2026-12-28"), { weeks: 0, thisWeek: false });
+});
+
+test("the Monday reset keeps a streak waiting, and only a solve extends it", async () => {
+  const sunday = new Date("2027-03-07T23:59:59.999Z");
+  const monday = new Date("2027-03-08T00:00:00.000Z");
+  const [challenge] = challenges;
+  const user = await newPlayer();
+  const oldFlag = flagOf(user, challenge, sunday);
+
+  await solve(user, challenge, sunday);
+  assert.deepEqual(await getStreak(user.id, currentWeek(sunday)), { weeks: 1, thisWeek: true });
+
+  const waiting = { weeks: 1, thisWeek: false };
+  assert.deepEqual(await getStreak(user.id, currentWeek(monday)), waiting);
+  await submitFlag(user.id, challenge.slug, oldFlag, monday);
+  await submitFlag(user.id, challenge.slug, "FLAG{nope}", monday);
+  assert.deepEqual(await getStreak(user.id, currentWeek(monday)), waiting);
+
+  // A millisecond after the first solve, but in the next week.
+  await solve(user, challenge, monday);
+  assert.deepEqual(await getStreak(user.id, currentWeek(monday)), { weeks: 2, thisWeek: true });
+});
+
+test("a whole week without a solve ends a streak, and the next solve starts at one", async () => {
+  const [challenge] = challenges;
+  const user = await newPlayer();
+  const weeks = Array.from({ length: 7 }, (_, i) => shiftWeek("2027-04-05", i));
+  for (const i of [0, 1, 2]) await solve(user, challenge, midweek(weeks[i]));
+
+  assert.deepEqual(await getStreak(user.id, weeks[3]), { weeks: 3, thisWeek: false });
+  assert.deepEqual(await getStreak(user.id, weeks[4]), { weeks: 0, thisWeek: false });
+
+  await solve(user, challenge, midweek(weeks[4]));
+  assert.deepEqual(await getStreak(user.id, weeks[4]), { weeks: 1, thisWeek: true });
+  await solve(user, challenge, midweek(weeks[5]));
+  assert.deepEqual(await getStreak(user.id, weeks[5]), { weeks: 2, thisWeek: true });
+  // Looking back, a week shows the streak as it was then.
+  assert.deepEqual(await getStreak(user.id, weeks[2]), { weeks: 3, thisWeek: true });
+});
+
+test("the leaderboard shows each streak as of its week and does not rank by it", async () => {
+  const [easy] = challenges;
+  const hard = challenges.reduce((most, c) => (c.points > most.points ? c : most));
+  const [regular, newcomer] = [await newPlayer(), await newPlayer()];
+  const weeks = ["2027-06-07", "2027-06-14", "2027-06-21"];
+  for (const week of weeks) await solve(regular, easy, midweek(week));
+  await solve(newcomer, hard, midweek(weeks[1]));
+
+  const streaks = async (week: string) =>
+    (await getLeaderboard(week)).map((row) => [row.username, row.streak]);
+  assert.deepEqual(await streaks(weeks[0]), [[regular.username, 1]]);
+  assert.deepEqual(await streaks(weeks[1]), [
+    [newcomer.username, 1],
+    [regular.username, 2],
+  ]);
+  assert.deepEqual(await streaks(weeks[2]), [[regular.username, 3]]);
 });

@@ -6,7 +6,8 @@ import { RingLock } from "../components/RingLock.tsx";
 import { RingLockDemo } from "../components/RingLockDemo.tsx";
 import { getCurrentUser } from "../lib/auth.ts";
 import { challenges, summarize } from "../lib/challenges/index.ts";
-import { getPlayerRank, getSolvedSlugs } from "../lib/game.ts";
+import { getPlayerRank, getSolvedSlugs, getStreak } from "../lib/game.ts";
+import type { Streak } from "../lib/types.ts";
 import { currentWeek, nextReset } from "../lib/week.ts";
 import styles from "./home.module.css";
 
@@ -15,11 +16,22 @@ export const metadata: Metadata = {
     "Ten small hacking challenges for beginners. Each one sets a ring of the lock. Spell the password before it scrambles on Monday.",
 };
 
+function describeStreak({ weeks, thisWeek }: Streak): string {
+  if (weeks === 0) return "Solve a challenge to start a weekly streak.";
+  return thisWeek
+    ? `${weeks}-week streak, this week included.`
+    : `${weeks}-week streak. Solve one challenge before the reset to keep it.`;
+}
+
 export default async function HomePage() {
   const user = await getCurrentUser();
-  const [solvedSlugs, standing] = user
-    ? await Promise.all([getSolvedSlugs(user.id), getPlayerRank(user.id, currentWeek())])
-    : [[], null];
+  const [solvedSlugs, standing, streak] = user
+    ? await Promise.all([
+        getSolvedSlugs(user.id),
+        getPlayerRank(user.id, currentWeek()),
+        getStreak(user.id, currentWeek()),
+      ])
+    : [[] as string[], null, null];
   const solved = challenges.map((c) => solvedSlugs.includes(c.slug));
   const count = solved.filter(Boolean).length;
   const next = challenges[solved.indexOf(false)];
@@ -33,11 +45,14 @@ export default async function HomePage() {
               {next ? `${count} of ${solved.length} rings set` : "Open sesame"}
             </h1>
             <div className="hero-side">
-              <p className="standing">
-                {standing
-                  ? `${standing.points} points, rank ${standing.rank} this week`
-                  : "No points yet this week"}
-              </p>
+              <div>
+                <p className="standing">
+                  {standing
+                    ? `${standing.points} points, rank ${standing.rank} this week`
+                    : "No points yet this week"}
+                </p>
+                {streak && <p className="muted">{describeStreak(streak)}</p>}
+              </div>
               <Countdown resetAt={nextReset().toISOString()} />
               <p className={styles.actions}>
                 {next ? (

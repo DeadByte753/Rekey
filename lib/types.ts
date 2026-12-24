@@ -49,4 +49,12 @@ export type LeaderboardRow = {
   username: string;
   points: number;
   solved: string[]; // challenge slugs
+  streak: number; // weeks in a row up to this one, at least 1
+};
+
+export type Streak = {
+  /** Weeks in a row with at least one solve. */
+  weeks: number;
+  /** False while the streak still waits for this week's first solve. */
+  thisWeek: boolean;
 };

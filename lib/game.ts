@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { getChallenge } from "./challenges/index.ts";
 import { query, takeAttempt } from "./db.ts";
 import { flagFor } from "./derive.ts";
-import type { LeaderboardRow, SubmitResult } from "./types.ts";
+import type { LeaderboardRow, Streak, SubmitResult } from "./types.ts";
 import { currentWeek, shiftWeek } from "./week.ts";
 
 const MAX_SUBMISSIONS = 10;
@@ -69,10 +69,30 @@ const RANKED = `
   where week = $1
   group by user_id`;
 
+// One player's streak as it stood in week $1. Going back from their latest week,
+// each week must be seven days before the one after it. A streak survives until a
+// whole week has passed without a solve. `user` is an SQL expression, never input.
+const streakOf = (user: string) => `
+  select count(*)::int as weeks, coalesce(bool_or(week = $1), false) as "thisWeek"
+  from (
+    select week,
+           max(week) over () as latest,
+           (row_number() over (order by week desc))::int - 1 as back
+    from (select distinct week from solves where user_id = ${user} and week <= $1) played
+  ) run
+  where week = latest - 7 * back and latest >= $1::date - 7`;
+
+export async function getStreak(userId: string, week: string): Promise<Streak> {
+  const [streak] = await query<Streak>(streakOf("$2"), [week, userId]);
+  return streak;
+}
+
 export async function getLeaderboard(week: string, limit = 100): Promise<LeaderboardRow[]> {
   return query<LeaderboardRow>(
-    `select r.rank, u.username, r.points, r.solved
-     from (${RANKED}) r join users u on u.id = r.user_id
+    `select r.rank, u.username, r.points, r.solved, s.weeks as streak
+     from (${RANKED}) r
+     join users u on u.id = r.user_id
+     cross join lateral (${streakOf("r.user_id")}) s
      order by r.rank
      limit $2`,
     [week, limit],

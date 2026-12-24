@@ -1,5 +1,9 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
+export const PASSWORD_RULE = "Choose a password of 8 to 128 characters.";
+export const isPasswordLength = (password: string) =>
+  password.length >= 8 && password.length <= 128;
+
 const N = 2 ** 15;
 const R = 8;
 const P = 3;

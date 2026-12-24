@@ -103,14 +103,21 @@ export default async function ChallengePage({ params }: Props) {
         </div>
 
         <aside className="challenge-side" aria-label="Your flag">
-          <FlagForm
-            key={week}
-            slug={slug}
-            solved={solved}
-            position={position}
-            rings={challenges.map((c) => solvedSlugs.includes(c.slug))}
-            points={standing?.points ?? 0}
-          />
+          {user.verified ? (
+            <FlagForm
+              key={week}
+              slug={slug}
+              solved={solved}
+              position={position}
+              rings={challenges.map((c) => solvedSlugs.includes(c.slug))}
+              points={standing?.points ?? 0}
+            />
+          ) : (
+            <p>
+              You can work on this now. To submit the flag,{" "}
+              <Link href="/verify">confirm your email</Link> first.
+            </p>
+          )}
           {solved && (
             <>
               <p>This challenge reopens on Monday with a new flag.</p>

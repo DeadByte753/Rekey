@@ -31,7 +31,7 @@ export async function closePool(): Promise<void> {
 }
 
 // Must be at least as long as the longest window passed to takeAttempt().
-const KEEP_ATTEMPTS_SECONDS = 600;
+const KEEP_ATTEMPTS_SECONDS = 60 * 60;
 
 /**
  * Rate limiting: records an attempt and returns its id, or returns null when

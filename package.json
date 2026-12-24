@@ -12,10 +12,12 @@
     "start": "node scripts/with-db.mjs next start",
     "migrate": "node scripts/with-db.mjs",
     "test": "node scripts/with-db.mjs node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "make-admin": "node scripts/with-db.mjs node scripts/make-admin.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
+    "nodemailer": "^11.1.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

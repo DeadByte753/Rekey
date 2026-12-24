@@ -31,6 +31,13 @@ const { DATABASE_URL } = process.env;
 if (!DATABASE_URL) fail("Set DATABASE_URL.");
 if ((process.env.FLAG_SECRET ?? "").length < 32) fail("Set FLAG_SECRET to at least 32 characters.");
 
+// Without these a live site would run, but nobody could confirm an email or reset a password.
+if (process.argv[2] === "next" && process.argv[3] === "start" && process.env.LOCAL_POSTGRES !== "true") {
+  for (const name of ["APP_URL", "SMTP_URL", "MAIL_FROM"]) {
+    if (!process.env[name]) fail(`Set ${name}. README.md explains it under "Put it online".`);
+  }
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);

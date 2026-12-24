@@ -12,6 +12,8 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "same-origin" },
+          // Browsers ignore this on plain http, so it does nothing on localhost.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
     ];

@@ -38,6 +38,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="account">
             {user ? (
               <>
+                {user.isAdmin && (
+                  <Link className="nav-link" href="/admin">
+                    Admin
+                  </Link>
+                )}
                 <span className="account-name">{user.username}</span>
                 <form action={logOut}>
                   <button className="nav-link">Log out</button>
@@ -55,6 +60,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             )}
           </div>
         </header>
+        {user && !user.verified && (
+          <p className="notice">
+            Confirm your email to submit flags. <Link href="/verify">Confirm email</Link>
+          </p>
+        )}
         <main id="main" tabIndex={-1}>
           {children}
         </main>

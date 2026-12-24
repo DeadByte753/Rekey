@@ -66,7 +66,7 @@ const RANKED = `
          array_agg(challenge order by solved_at, challenge) as solved,
          (row_number() over (order by sum(points) desc, max(solved_at), user_id))::int as rank
   from solves
-  where week = $1
+  where week = $1 and user_id not in (select id from users where suspended_at is not null)
   group by user_id`;
 
 // One player's streak as it stood in week $1. Going back from their latest week,

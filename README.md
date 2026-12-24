@@ -24,6 +24,7 @@ and sets up a private PostgreSQL in `.pgdata`, so there is no database to instal
 | `npm run migrate` | Creates or updates the tables, then exits |
 | `npm test` | Runs all tests |
 | `npm run typecheck` | Checks the types |
+| `npm run make-admin -- <username>` | Gives a player the admin page (`--remove` takes it away) |
 
 ## How the Monday reset works
 
@@ -41,6 +42,25 @@ A streak is the number of weeks in a row in which a player solved at least one
 challenge. It is worked out from the saved solves each time, so the reset has nothing
 to update. A new week does not end a streak, but a whole week without a solve does.
 
+## Accounts and email
+
+Players confirm an email address before they can submit flags. They can use the same
+address to reset a forgotten password, which also logs them out on every device. On
+your own computer no email is sent: the message and its link appear in the terminal
+where `npm run dev` is running.
+
+| Limit | Allowed |
+|---|---|
+| New accounts from one network address | 10 an hour |
+| Logins from one network address | 50 in 10 minutes |
+| Wrong passwords for one username | 10 in 5 minutes from one address, 100 an hour in total |
+| Emails to one mailbox | 3 an hour |
+| Emails asked for from one network address | 20 an hour |
+
+Admins can search players and suspend, restore or delete them at `/admin`. The only
+way to become one is `npm run make-admin` on the server. Admins can't change each
+other from the page, and every change is logged there.
+
 ## Add a challenge
 
 Add an entry to a file in `lib/challenges/` using the `Challenge` type in
@@ -54,9 +74,12 @@ changes each week.
 2. Set `FLAG_SECRET` to at least 32 random characters and keep it private. Changing
    it changes every flag at once.
 3. Leave `LOCAL_POSTGRES` unset or `false`.
-4. Run `npm run migrate`, then `npm run build` and `npm start` behind HTTPS.
+4. Set `APP_URL` to the address of the site, such as `https://rekey.example`.
+5. Set `SMTP_URL` and `MAIL_FROM` from your email provider.
+6. Set `TRUSTED_PROXIES` to the number of proxies in front of the site. Most hosts
+   have one. The site must not be reachable without going through them, or visitors
+   could fake their address and avoid the limits.
+7. Run `npm run migrate`, then `npm run build` and `npm start` behind HTTPS.
 
 Login needs HTTPS in production because the session cookie is only sent over secure
 connections. (Browsers make an exception for localhost.)
-
-Not included yet: email verification, password reset and an admin page.

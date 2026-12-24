@@ -33,9 +33,17 @@ export type ChallengeSummary = Pick<
   "slug" | "title" | "category" | "difficulty" | "points"
 >;
 
-export type User = { id: string; username: string };
+export type User = {
+  id: string;
+  username: string;
+  /** Has confirmed an email address. Only then can flags be submitted. */
+  verified: boolean;
+  isAdmin: boolean;
+};
 
-export type FormState = { error?: string; username?: string };
+export type FormState = { error?: string; done?: string; username?: string; email?: string };
+
+export type Mail = { to: string; subject: string; text: string };
 
 export type SubmitResult =
   | { status: "correct"; points: number }

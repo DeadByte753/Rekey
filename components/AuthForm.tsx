@@ -47,6 +47,25 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </p>
           )}
         </div>
+        {signingUp && (
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className="input"
+              defaultValue={state.email}
+              required
+              maxLength={254}
+              autoComplete="email"
+              aria-describedby={describedBy("email-help")}
+            />
+            <p id="email-help" className="muted">
+              We send a link to confirm it. Other players never see it.
+            </p>
+          </div>
+        )}
         <div className="field">
           <label htmlFor="password">Password</label>
           <input
@@ -61,7 +80,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           />
           {signingUp && (
             <p id="password-help" className="muted">
-              At least 8 characters. There is no password reset, so keep it somewhere safe.
+              At least 8 characters.
             </p>
           )}
         </div>
@@ -82,6 +101,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {signingUp ? "Log in" : "Create account"}
         </Link>
       </p>
+      {!signingUp && (
+        <p>
+          <Link className="link-tall" href="/forgot">
+            Forgot your password?
+          </Link>
+        </p>
+      )}
     </>
   );
 }

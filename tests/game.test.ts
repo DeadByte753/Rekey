@@ -1,18 +1,15 @@
-// Needs DATABASE_URL. Works in a scratch database of its own, never in yours.
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { after, before, test } from "node:test";
-import { Client } from "pg";
+import { test } from "node:test";
 import {
   checkLogin,
   createSession,
   createUser,
   deleteSession,
   getUserByToken,
+  USER_COLUMNS,
 } from "../lib/accounts.ts";
 import { challenges } from "../lib/challenges/index.ts";
-import { closePool, query } from "../lib/db.ts";
+import { query } from "../lib/db.ts";
 import { flagFor } from "../lib/derive.ts";
 import {
   getLeaderboard,
@@ -23,52 +20,18 @@ import {
 } from "../lib/game.ts";
 import type { Challenge, User } from "../lib/types.ts";
 import { currentWeek, shiftWeek } from "../lib/week.ts";
+import { useScratchDatabase } from "./scratch.ts";
 
 const PASSWORD = "correct horse battery";
-const adminUrl = process.env.DATABASE_URL;
-const scratch = `rekey_test_${process.pid}_${randomBytes(4).toString("hex")}`;
+const ADDRESS = "192.0.2.1";
 
-async function asAdmin(sql: string) {
-  const client = new Client({ connectionString: adminUrl });
-  await client.connect();
-  try {
-    await client.query(sql);
-  } finally {
-    await client.end();
-  }
-}
-
-async function dropScratch() {
-  await closePool();
-  await asAdmin(`drop database if exists ${scratch} with (force)`);
-}
-
-before(async () => {
-  if (!adminUrl) throw new Error("Set DATABASE_URL to run these tests, or use npm test");
-  await asAdmin(`create database ${scratch}`);
-  try {
-    const url = new URL(adminUrl);
-    url.pathname = `/${scratch}`;
-    process.env.DATABASE_URL = url.href;
-    process.env.FLAG_SECRET = "test-secret-test-secret-test-secret";
-    const schema = await readFile(new URL("../db/schema.sql", import.meta.url), "utf8");
-    await query(schema);
-    await query(schema); // it runs on every start, so it has to be repeatable
-  } catch (error) {
-    await dropScratch();
-    throw error;
-  }
-});
-
-after(async () => {
-  if (adminUrl) await dropScratch();
-});
+useScratchDatabase();
 
 let players = 0;
 async function newPlayer(): Promise<User> {
   // Most tests don't need a real password hash, and scrypt is slow on purpose.
   const [user] = await query<User>(
-    "insert into users (username, password_hash) values ($1, 'unused') returning id, username",
+    `insert into users (username, password_hash) values ($1, 'unused') returning ${USER_COLUMNS}`,
     [`player${++players}`],
   );
   return user;
@@ -91,11 +54,11 @@ const countBy = (statuses: string[], wanted: string) =>
 
 test("signup rejects bad usernames and passwords", async () => {
   for (const username of ["", "ab", "a".repeat(21), "has space", "émile", "semi;colon", "abc\n"]) {
-    const result = await createUser(username, PASSWORD);
+    const result = await createUser(username, PASSWORD, ADDRESS);
     assert.ok(!result.ok && /username/.test(result.error), JSON.stringify(username));
   }
   for (const password of ["", "1234567", "x".repeat(129)]) {
-    const result = await createUser("valid_name", password);
+    const result = await createUser("valid_name", password, ADDRESS);
     assert.ok(!result.ok && /password/.test(result.error), `length ${password.length}`);
   }
   assert.deepEqual(await query("select id from users where username = 'valid_name'"), []);
@@ -103,19 +66,19 @@ test("signup rejects bad usernames and passwords", async () => {
 
 test("usernames are unique regardless of case, also in parallel", async () => {
   const results = await Promise.all(
-    ["Casey", "casey", "CASEY"].map((username) => createUser(username, PASSWORD)),
+    ["Casey", "casey", "CASEY"].map((username) => createUser(username, PASSWORD, ADDRESS)),
   );
   assert.equal(results.filter((result) => result.ok).length, 1);
   for (const result of results) if (!result.ok) assert.match(result.error, /taken/);
 });
 
 test("login needs the right password and doesn't say which part was wrong", async () => {
-  const created = await createUser("Login-User", PASSWORD);
+  const created = await createUser("Login-User", PASSWORD, ADDRESS);
   assert.ok(created.ok);
 
-  assert.deepEqual(await checkLogin("login-user", PASSWORD), created);
-  const wrongPassword = await checkLogin("Login-User", "wrong password");
-  const noSuchUser = await checkLogin("nobody-here", "wrong password");
+  assert.deepEqual(await checkLogin("login-user", PASSWORD, ADDRESS), created);
+  const wrongPassword = await checkLogin("Login-User", "wrong password", ADDRESS);
+  const noSuchUser = await checkLogin("nobody-here", "wrong password", ADDRESS);
   assert.equal(wrongPassword.ok, false);
   assert.deepEqual(wrongPassword, noSuchUser);
 
@@ -127,22 +90,22 @@ test("login needs the right password and doesn't say which part was wrong", asyn
 });
 
 test("ten failed logins block the username for five minutes", async () => {
-  assert.ok((await createUser("Target", PASSWORD)).ok);
+  assert.ok((await createUser("Target", PASSWORD, ADDRESS)).ok);
   // Successful logins don't use up the limit.
-  assert.ok((await checkLogin("Target", PASSWORD)).ok);
+  assert.ok((await checkLogin("Target", PASSWORD, ADDRESS)).ok);
 
   const guesses = await Promise.all(
     Array.from({ length: 12 }, (_, i) =>
-      checkLogin(i % 2 ? "target" : "TARGET", `wrong guess ${i}`),
+      checkLogin(i % 2 ? "target" : "TARGET", `wrong guess ${i}`, ADDRESS),
     ),
   );
   const errors = guesses.map((guess) => (guess.ok ? "" : guess.error));
   assert.equal(errors.filter((error) => /Wrong username/.test(error)).length, 10);
   assert.equal(errors.filter((error) => /Too many/.test(error)).length, 2);
-  assert.equal((await checkLogin("Target", PASSWORD)).ok, false);
+  assert.equal((await checkLogin("Target", PASSWORD, ADDRESS)).ok, false);
 
-  await query("update attempts set at = at - interval '5 minutes' where key = 'target'");
-  assert.ok((await checkLogin("Target", PASSWORD)).ok);
+  await query("update attempts set at = at - interval '5 minutes' where key like 'target%'");
+  assert.ok((await checkLogin("Target", PASSWORD, ADDRESS)).ok);
 });
 
 test("sessions can be used, ended, and expire", async () => {

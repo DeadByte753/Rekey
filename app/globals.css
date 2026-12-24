@@ -271,6 +271,16 @@ pre {
   font-size: 1rem;
 }
 
+.notice {
+  margin-bottom: 8px;
+  padding: 10px 16px;
+  background: var(--surface);
+}
+
+.done {
+  font-weight: 600;
+}
+
 /* Page heading with facts beside it */
 
 .hero {
@@ -473,7 +483,76 @@ pre {
   font-weight: 650;
 }
 
+/* Admin */
+
+.admin,
+.admin-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.admin {
+  row-gap: 40px;
+  padding-top: 40px;
+}
+
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.admin-search .field {
+  max-width: 24rem;
+}
+
+.players,
+.admin-log {
+  padding: 0;
+  list-style: none;
+}
+
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  gap: 12px 32px;
+  padding-block: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.player-email {
+  overflow-wrap: anywhere;
+}
+
+.player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: start;
+}
+
+.player-delete summary {
+  width: fit-content;
+  padding-block: 13px;
+  cursor: pointer;
+}
+
+.player-delete[open] {
+  flex-basis: 100%;
+}
+
+.admin-log li {
+  padding-block: 8px;
+  border-top: 1px solid var(--rule);
+}
+
 @media (max-width: 860px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .entry {
     --ring-size: min(8.3vw, 44px);
     grid-template-columns: minmax(0, 1fr);

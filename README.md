@@ -74,7 +74,8 @@ On Vercel, every push to `main` updates the tables and then the site. Other bran
 are not deployed. If a setting is missing or a step fails, the old version stays online.
 
 1. Import the repository in Vercel.
-2. In the project, open Storage and create a Neon database. This sets `DATABASE_URL`.
+2. In the project, open Storage and create a Neon database in Singapore. This sets
+   `DATABASE_URL`. The site runs there too (`regions` in `vercel.json`), so keep them together.
 3. Add these under Settings, Environment Variables, for Production:
 
 | Name | Value |

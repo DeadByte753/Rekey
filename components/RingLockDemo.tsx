@@ -10,7 +10,7 @@ export function RingLockDemo({ rings }: { rings: number }) {
   return (
     <div>
       {/* A new key starts the CSS animations from the beginning. */}
-      <RingLock key={run} solved={Array<boolean>(rings).fill(false)} demo />
+      <RingLock key={run} solved={Array<boolean>(rings).fill(false)} play="demo" />
       <button className={styles.replay} onClick={() => setRun(run + 1)}>
         Watch it open again
       </button>

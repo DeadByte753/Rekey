@@ -10,6 +10,7 @@
   font-family: var(--display-font), Impact, sans-serif;
   font-size: 1.625rem;
   line-height: 1;
+  transition: background-color 0.4s linear;
 }
 
 .set {

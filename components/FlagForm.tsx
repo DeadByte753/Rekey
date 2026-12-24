@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitFlagAction } from "../app/actions.ts";
 import type { SubmitResult } from "../lib/types.ts";
+import { Finale, Unlock } from "./Celebration.tsx";
 
 function messageFor(result: SubmitResult | null, solved: boolean): string {
   switch (result?.status) {
@@ -22,14 +23,40 @@ function messageFor(result: SubmitResult | null, solved: boolean): string {
   }
 }
 
+type Props = {
+  slug: string;
+  solved: boolean;
+  /** The challenge's place in the list, from 0. */
+  position: number;
+  /** Which challenges the player has solved this week, in display order. */
+  rings: boolean[];
+  /** The player's points this week. */
+  points: number;
+};
+
 /** Stays mounted once solved, so the result message survives the page refresh. */
-export function FlagForm({ slug, solved }: { slug: string; solved: boolean }) {
+export function FlagForm({ slug, solved, position, rings, points }: Props) {
   const router = useRouter();
   const [result, action, pending] = useActionState(submitFlagAction.bind(null, slug), null);
   const [flag, setFlag] = useState("");
+  const field = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const done = result?.status === "correct" || result?.status === "already-solved";
   const failed = result !== null && !done;
+
+  // The result can arrive just before the page that counts it.
+  const nowSet = rings.map((set, i) => set || i === position);
+  const total = result?.status === "correct" && !solved ? points + result.points : points;
+
+  // Every refused flag shakes the field again, also when the message stays the same.
+  useEffect(() => {
+    if (result?.status !== "wrong" && result?.status !== "expired") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    field.current?.animate(
+      { transform: [0, -9, 8, -6, 4, -2, 0].map((x) => `translateX(${x}px)`) },
+      { duration: 380, easing: "ease-out" },
+    );
+  }, [result]);
 
   // Make sure the page is the solved version, which includes the lesson.
   useEffect(() => {
@@ -45,7 +72,7 @@ export function FlagForm({ slug, solved }: { slug: string; solved: boolean }) {
     <>
       {!solved && (
         <form action={action} className="form">
-          <div className="field">
+          <div className="field" ref={field}>
             <label htmlFor="flag">Flag</label>
             <input
               id="flag"
@@ -70,6 +97,20 @@ export function FlagForm({ slug, solved }: { slug: string; solved: boolean }) {
             {pending ? "Submitting flag" : "Submit flag"}
           </button>
         </form>
+      )}
+      {result?.status === "correct" && (
+        <>
+          <Unlock rings={nowSet} latest={position} gained={result.points} total={total} />
+          {nowSet.every(Boolean) && (
+            <Finale
+              rings={nowSet}
+              latest={position}
+              gained={result.points}
+              total={total}
+              onClose={() => status.current?.focus()}
+            />
+          )}
+        </>
       )}
       <p
         id="flag-status"

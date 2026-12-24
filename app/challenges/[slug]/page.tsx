@@ -8,7 +8,7 @@ import { RingTile } from "../../../components/RingTile.tsx";
 import { getCurrentUser } from "../../../lib/auth.ts";
 import { challenges, getChallenge } from "../../../lib/challenges/index.ts";
 import { flagFor } from "../../../lib/derive.ts";
-import { getSolvedSlugs } from "../../../lib/game.ts";
+import { getPlayerRank, getSolvedSlugs } from "../../../lib/game.ts";
 import { currentWeek } from "../../../lib/week.ts";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,7 +28,10 @@ export default async function ChallengePage({ params }: Props) {
   const week = currentWeek();
   const seed = { userId: user.id, slug, week };
   const material = challenge.material?.({ seed, flag: flagFor(seed) });
-  const solvedSlugs = await getSolvedSlugs(user.id);
+  const [solvedSlugs, standing] = await Promise.all([
+    getSolvedSlugs(user.id),
+    getPlayerRank(user.id, week),
+  ]);
   const solved = solvedSlugs.includes(slug);
 
   // The next unsolved challenge after this one, wrapping round to the start.
@@ -100,7 +103,14 @@ export default async function ChallengePage({ params }: Props) {
         </div>
 
         <aside className="challenge-side" aria-label="Your flag">
-          <FlagForm key={week} slug={slug} solved={solved} />
+          <FlagForm
+            key={week}
+            slug={slug}
+            solved={solved}
+            position={position}
+            rings={challenges.map((c) => solvedSlugs.includes(c.slug))}
+            points={standing?.points ?? 0}
+          />
           {solved && (
             <>
               <p>This challenge reopens on Monday with a new flag.</p>

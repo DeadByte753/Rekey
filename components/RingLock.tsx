@@ -4,6 +4,7 @@ import styles from "./RingLock.module.css";
 
 const FACES = 10; // letters around each ring
 const TURN = 360 / FACES;
+const OPEN = 4; // letters in the first word
 const filler = "QKTBXFVHRZWCGJLUDYIN";
 // How many faces away from its letter each unsolved ring rests. Never 0.
 const offsets = [3, 7, 4, 8, 2, 6, 3, 7, 5, 8];
@@ -18,8 +19,16 @@ const shades = [
 type Props = {
   /** One entry per challenge, in display order. */
   solved: boolean[];
-  /** Spells the password once and scrambles again, for visitors. */
-  demo?: boolean;
+  /**
+   * What moves when it appears:
+   * - progress: every set ring rolls to its letter in turn
+   * - demo: spells the password once and scrambles again, for visitors
+   * - unlock: only the latest ring moves, and snaps into place
+   * - finale: the latest ring, then all of them, then the two words part
+   */
+  play?: "progress" | "demo" | "unlock" | "finale";
+  /** The ring that was just set, for unlock and finale. */
+  latest?: number;
 };
 
 /**
@@ -27,7 +36,8 @@ type Props = {
  * state, and CSS animates towards that, so it is right without JavaScript and
  * under reduced motion.
  */
-export function RingLock({ solved, demo = false }: Props) {
+export function RingLock({ solved, play = "progress", latest }: Props) {
+  const demo = play === "demo";
   const count = solved.filter(Boolean).length;
   const label = demo
     ? "A combination lock with ten scrambled letter rings"
@@ -35,17 +45,18 @@ export function RingLock({ solved, demo = false }: Props) {
       (count === solved.length ? " It spells open sesame." : "");
 
   return (
-    <div className={demo ? `${styles.stage} ${styles.demo}` : styles.stage} role="img" aria-label={label}>
+    <div className={`${styles.stage} ${styles[play]}`} role="img" aria-label={label}>
       <div className={styles.lock} aria-hidden="true">
         {solved.map((isSolved, i) => {
           const style = {
             "--rest": `${offsets[i] * TURN}deg`,
             // Set rings roll in turn, without waiting for the ones that stay put.
-            "--order": demo ? i : solved.slice(0, i).filter(Boolean).length,
+            "--order": play === "progress" ? solved.slice(0, i).filter(Boolean).length : i,
           } as CSSProperties;
+          const names = [styles.ring, isSolved && styles.set, i === latest && styles.latest];
           return (
-            <div key={i} className={styles.cell}>
-              <div className={isSolved ? `${styles.ring} ${styles.set}` : styles.ring} style={style}>
+            <div key={i} className={i < OPEN ? styles.cell : `${styles.cell} ${styles.second}`}>
+              <div className={names.filter(Boolean).join(" ")} style={style}>
                 {Array.from({ length: FACES }, (_, face) => (
                   <span
                     key={face}

@@ -25,6 +25,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* The page behind a dialog stays put. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   max-width: 1128px;
   margin: 0 auto;

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ringWord } from "./ringWord.ts";
 import styles from "./RingTile.module.css";
 
@@ -9,15 +10,25 @@ export function RingTile({
   position,
   solved,
   small = false,
+  turn = false,
 }: {
   /** The challenge's place in the list, from 0. */
   position: number;
   solved: boolean;
   small?: boolean;
+  /** Turn into view once, and again when it is solved. */
+  turn?: boolean;
 }) {
-  const names = [styles.tile, solved && styles.set, small && styles.small];
+  const names = [styles.tile, solved && styles.set, small && styles.small, turn && styles.turn];
+  const style = { "--position": position } as CSSProperties;
   return (
-    <span className={names.filter(Boolean).join(" ")} aria-hidden="true">
+    // The key makes a new tile when the ring is set, which plays the turn again.
+    <span
+      key={String(solved)}
+      className={names.filter(Boolean).join(" ")}
+      style={style}
+      aria-hidden="true"
+    >
       {solved ? ringWord[position] : "?"}
     </span>
   );

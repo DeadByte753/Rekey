@@ -23,10 +23,11 @@ type Props = {
    * What moves when it appears:
    * - progress: every set ring rolls to its letter in turn
    * - demo: spells the password once and scrambles again, for visitors
+   * - calm: one ring clicks round by a letter, beside a form
    * - unlock: only the latest ring moves, and snaps into place
    * - finale: the latest ring, then all of them, then the two words part
    */
-  play?: "progress" | "demo" | "unlock" | "finale";
+  play?: "progress" | "demo" | "calm" | "unlock" | "finale";
   /** The ring that was just set, for unlock and finale. */
   latest?: number;
 };
@@ -37,9 +38,8 @@ type Props = {
  * under reduced motion.
  */
 export function RingLock({ solved, play = "progress", latest }: Props) {
-  const demo = play === "demo";
   const count = solved.filter(Boolean).length;
-  const label = demo
+  const label = play === "demo" || play === "calm"
     ? "A combination lock with ten scrambled letter rings"
     : `A combination lock. ${count} of ${solved.length} rings set.` +
       (count === solved.length ? " It spells open sesame." : "");

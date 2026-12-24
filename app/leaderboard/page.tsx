@@ -103,7 +103,13 @@ export default async function LeaderboardPage({ searchParams }: Props) {
                     </span>
                     <span className="board-rings">
                       {challenges.map(({ slug }, i) => (
-                        <RingTile key={slug} position={i} solved={row.solved.includes(slug)} small />
+                        <RingTile
+                          key={slug}
+                          position={i}
+                          solved={row.solved.includes(slug)}
+                          turn={row.solved.includes(slug)}
+                          small
+                        />
                       ))}
                     </span>
                   </td>

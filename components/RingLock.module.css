@@ -142,6 +142,11 @@
     animation: demo-swing 14s ease-in-out backwards;
   }
 
+  /* Beside a form: one small click, then still. */
+  .calm .cell:nth-child(6) .ring {
+    animation: click 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s backwards;
+  }
+
   /* A flag was just accepted: its ring spins, overshoots and clicks home. */
   .unlock .latest {
     animation: snap 1.3s backwards;
@@ -176,6 +181,12 @@
     --face: #3a2600;
     --letter: #ffc84a;
     transform: rotateX(var(--rest));
+  }
+}
+
+@keyframes click {
+  from {
+    transform: rotateX(calc(var(--rest) - 36deg));
   }
 }
 

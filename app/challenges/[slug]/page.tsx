@@ -46,7 +46,7 @@ export default async function ChallengePage({ params }: Props) {
         Back to all challenges
       </Link>
       <div className="challenge-heading">
-        <RingTile position={position} solved={solved} />
+        <RingTile position={position} solved={solved} turn />
         <div>
           <h1>{challenge.title}</h1>
           <p className="muted">

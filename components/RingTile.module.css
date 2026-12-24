@@ -10,7 +10,6 @@
   font-family: var(--display-font), Impact, sans-serif;
   font-size: 1.625rem;
   line-height: 1;
-  transition: background-color 0.4s linear;
 }
 
 .set {
@@ -27,6 +26,23 @@
 /* White needs an edge on the cream row that marks the player. */
 .small.set {
   box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .turn {
+    animation: turn 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 0.15s backwards;
+  }
+
+  /* In a row they follow each other, and the whole row is done in under a second. */
+  .turn.small {
+    animation-delay: calc(0.1s + var(--position) * 0.04s);
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: perspective(240px) rotateX(-90deg);
+  }
 }
 
 /* Ten in a table row on a phone: too narrow for letters, so colour alone. */

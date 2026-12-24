@@ -225,6 +225,15 @@ pre {
   padding-top: 48px;
 }
 
+/* Login and sign-up: the form first, the lock beside it or below it. */
+.entry {
+  --ring-size: clamp(30px, 5.2vw - 14px, 52px);
+  display: grid;
+  grid-template-columns: 26rem minmax(0, 1fr);
+  gap: 40px 48px;
+  align-items: center;
+}
+
 .form {
   display: grid;
   gap: 20px;
@@ -457,6 +466,11 @@ pre {
 }
 
 @media (max-width: 860px) {
+  .entry {
+    --ring-size: min(8.3vw, 44px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .hero,
   .challenge-layout {
     grid-template-columns: minmax(0, 1fr);

@@ -10,6 +10,7 @@ import { challenges, getChallenge } from "../../../lib/challenges/index.ts";
 import { flagFor } from "../../../lib/derive.ts";
 import { getPlayerRank, getSolvedSlugs } from "../../../lib/game.ts";
 import { currentWeek } from "../../../lib/week.ts";
+import { submitFlagAction } from "../../actions.ts";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -106,7 +107,7 @@ export default async function ChallengePage({ params }: Props) {
           {user.verified ? (
             <FlagForm
               key={week}
-              slug={slug}
+              action={submitFlagAction.bind(null, slug)}
               solved={solved}
               position={position}
               rings={challenges.map((c) => solvedSlugs.includes(c.slug))}

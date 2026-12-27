@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { submitFlagAction } from "../app/actions.ts";
 import type { SubmitResult } from "../lib/types.ts";
 import { Finale, Unlock } from "./Celebration.tsx";
 
@@ -24,7 +23,11 @@ function messageFor(result: SubmitResult | null, solved: boolean): string {
 }
 
 type Props = {
-  slug: string;
+  /**
+   * Knows its challenge already. Binding the slug in this component would make
+   * React retry forever when the form is sent before any JavaScript has loaded.
+   */
+  action: (state: SubmitResult | null, formData: FormData) => Promise<SubmitResult>;
   solved: boolean;
   /** The challenge's place in the list, from 0. */
   position: number;
@@ -35,9 +38,9 @@ type Props = {
 };
 
 /** Stays mounted once solved, so the result message survives the page refresh. */
-export function FlagForm({ slug, solved, position, rings, points }: Props) {
+export function FlagForm({ action, solved, position, rings, points }: Props) {
   const router = useRouter();
-  const [result, action, pending] = useActionState(submitFlagAction.bind(null, slug), null);
+  const [result, submit, pending] = useActionState(action, null);
   const [flag, setFlag] = useState("");
   const field = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
@@ -72,7 +75,7 @@ export function FlagForm({ slug, solved, position, rings, points }: Props) {
     <>
       {!solved && (
         <form
-          action={action}
+          action={submit}
           className="form"
           onSubmit={(event) => pending && event.preventDefault()}
         >

@@ -1,11 +1,8 @@
 # Rekey
 
-A weekly Capture the Flag site for people learning ethical hacking. Players solve
-ten small challenges, submit the flags they find and climb the leaderboard. Every
-Monday at 00:00 UTC the challenges reopen with new flags and the leaderboard starts
-again.
+A weekly Capture the Flag (CTF) website where users learn ethical hacking by solving 10 challenges, submitting flags, and competing on a leaderboard. Every Monday, the challenges reset with new flags, and the leaderboard starts fresh.
 
-Built with Next.js, React and PostgreSQL. Needs Node 24.10 or newer.
+Built using Next.js, React, and PostgreSQL. Requires Node.js 24.10 or newer.
 
 ## Run it
 
